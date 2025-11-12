@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PPSDM Ngudi Rahayu Kendal — Landing</title>
+  <style>
+    :root{
+      --blue:#2196F3;
+      --dark:#0D47A1;
+      --white:#ffffff;
+      --muted:#6b7c93;
+      --radius:12px;
+      --glass: rgba(255,255,255,0.85);
+      --success:#4CAF50;
+      --error:#F44336;
+    }
+
+    *{box-sizing:border-box}
+    html,body{
+      height:100%;
+      margin:0;
+      font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color:#000;
+      background:#E3F2FD;
+    }
+
+    header{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:12px 16px;background:var(--dark);color:#fff;
+      position:fixed;inset:0 0 auto 0;z-index:40;
+    }
+
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand img{height:42px;width:42px;object-fit:contain;border-radius:8px;background:#fff;padding:4px}
+    .brand h1{font-size:18px;margin:0;font-weight:600}
+
+    .menu-btn{background:transparent;border:0;color:#fff;padding:8px;border-radius:8px}
+    .menu-btn img{width:26px;height:26px;object-fit:contain;filter:invert(1);}
+    .menu-btn:active{transform:scale(.98)}
+
+    main{padding:84px 16px 24px;max-width:980px;margin:0 auto}
+    .page{display:none}
+    .page.active{display:block}
+
+    .card{
+      background:var(--glass);
+      border-radius:12px;
+      padding:16px;
+      box-shadow:0 6px 20px rgba(11,35,77,0.06);
+      margin-bottom:16px;
+    }
+
+    .btn-box{display:flex;flex-direction:row;gap:14px;align-items:center;justify-content:center;margin-top:18px;flex-wrap:wrap}
+
+    .cta{
+      background:var(--blue);color:#fff;border:none;padding:12px 20px;border-radius:14px;
+      text-decoration:none;display:inline-flex;align-items:center;justify-content:center;
+      font-size:17px;font-weight:600;box-shadow:0 6px 18px rgba(10,88,202,.35);transition:.25s;
+    }
+    .cta:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(10,88,202,.45)}
+    .cta.secondary{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+    .cta.secondary:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(10,88,202,.2)}
+
+    .news-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+    .news-card{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 6px 18px rgba(2,30,81,0.06);display:flex;flex-direction:column;position:relative}
+    .news-card img{width:100%;height:150px;object-fit:cover}
+    .news-card .body{padding:12px}
+    .news-card h3{margin:0 0 8px 0;font-size:16px;color:var(--dark)}
+    .news-card p{margin:0;color:var(--muted);font-size:14px}
+    .delete-btn{
+      position:absolute;top:8px;right:8px;
+      background:var(--error);color:#fff;border:none;padding:4px 8px;border-radius:8px;cursor:pointer;font-size:12px;
+    }
+    .delete-btn:hover{opacity:.9}
+
+    .upload-row{display:flex;gap:8px;flex-wrap:wrap}
+    .upload-row input[type=file]{padding:8px}
+    .upload-row input[type=text], .upload-row textarea{
+      padding:8px;border-radius:8px;border:1px solid #e6eefb;min-width:200px;
+    }
+    .btn-primary{background:var(--blue);color:#fff;padding:8px 12px;border-radius:8px;border:0;cursor:pointer}
+    .btn-primary:hover{opacity:0.9}
+
+    .contact-grid{display:grid;grid-template-columns:1fr;gap:12px}
+    .socials{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .socials a{
+      display:inline-flex;align-items:center;gap:8px;padding:8px 10px;
+      border-radius:8px;text-decoration:none;background:#fff;box-shadow:0 4px 12px rgba(2,30,81,0.04);
+    }
+
+    .drawer{position:fixed;right:0;top:0;height:100%;width:320px;max-width:92vw;background:#fff;
+      box-shadow:-12px 0 30px rgba(2,18,60,0.12);transform:translateX(110%);transition:transform .28s ease;
+      z-index:60;padding:24px;}
+    .drawer.open{transform:translateX(0)}
+    .drawer nav{display:flex;flex-direction:column;gap:8px}
+    .drawer button{background:transparent;border:0;text-align:left;padding:10px;border-radius:8px;font-size:15px;color:var(--dark);cursor:pointer}
+
+    .overlay{position:fixed;inset:0;background:rgba(2,18,60,0.32);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;}
+    .overlay.show{opacity:1;pointer-events:auto}
+
+    footer{padding:18px;text-align:center;color:var(--muted);font-size:13px}
+
+    /* === TOAST (Notifikasi di tengah) === */
+    .toast{
+      position:fixed;
+      top:50%;
+      left:50%;
+      transform:translate(-50%, -50%) scale(0.9);
+      background:#333;
+      color:#fff;
+      padding:16px 24px;
+      border-radius:12px;
+      box-shadow:0 4px 14px rgba(0,0,0,0.15);
+      opacity:0;
+      transition:opacity .3s ease, transform .3s ease;
+      z-index:100;
+      font-size:16px;
+      text-align:center;
+      min-width:200px;
+    }
+    .toast.show{
+      opacity:1;
+      transform:translate(-50%, -50%) scale(1);
+    }
+    .toast.success{background:var(--success);}
+    .toast.error{background:var(--error);}
+
+    /* Kepala Panti */
+    .kepala-section{display:flex;flex-wrap:wrap;align-items:center;gap:20px;}
+    .kepala-section img{width:130px;height:130px;border-radius:50%;object-fit:cover;border:3px solid var(--blue);}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="logo.png" alt="logo">
+      <div>
+        <h1>PPSDM Ngudi Rahayu Kendal</h1>
+        <div style="font-size:12px;opacity:.9">Pembinaan & Pelatihan Sosial</div>
+      </div>
+    </div>
+    <button class="menu-btn" id="threeBtn"><img src="menu.png" alt="menu"></button>
+  </header>
+
+  <main>
+    <!-- BERANDA -->
+    <section id="home" class="page active">
+      <div class="hero card">
+        <h2>Selamat datang di PPSDM Ngudi Rahayu Kendal</h2>
+        <p>Tempat pembinaan dan pelatihan sosial untuk meningkatkan kesejahteraan masyarakat.</p>
+        <div class="btn-box">
+          <a class="cta" href="https://sipponr.dinsosprovjateng.cloud" target="_blank">Daftar</a>
+          <a class="cta secondary" href="https://sipponr.dinsosprovjateng.cloud/login" target="_blank">Masuk</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Sambutan Kepala Panti</h3>
+        <div class="kepala-section">
+          <img src="profil.png" alt="Kepala Panti">
+          <small><strong>Assalamu’alaikum warahmatullahi wabarakatuh</strong></small>
+
+            <small><i>Selamat datang di PPSDM Ngudi Rahayu Kendal. Kami hadir untuk mendampingi saudara-saudari kita yang mengalami disabilitas mental, dengan visi “Terwujudnya Penyandang Masalah Kesejahteraan Sosial Disabilitas Mental yang Sehat dan Mandiri”. 
+        Melalui pelayanan, bimbingan dan rehabilitasi sosial, kami berkomitmen membantu mereka kembali menjalani hidup          bermartabat dan dapat berperan dalam masyarakat.
+         </i></small>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOGIN ADMIN -->
+    <section id="login" class="page">
+      <div class="card">
+        <h3>Login Admin</h3>
+        <p>Masukkan username dan password admin untuk mengelola berita.</p>
+        <input id="user" type="text" placeholder="Username" style="width:100%;margin-bottom:8px;padding:8px;border-radius:8px;border:1px solid #ccc;">
+        <input id="pass" type="password" placeholder="Password" style="width:100%;margin-bottom:8px;padding:8px;border-radius:8px;border:1px solid #ccc;">
+        <button class="btn-primary" id="loginBtn">Login</button>
+        <button class="btn-primary" id="logoutBtn" style="background:var(--error);display:none;margin-top:8px;">Logout</button>
+      </div>
+    </section>
+
+    <!-- BERITA -->
+    <section id="news" class="page">
+      <div class="card">
+        <h3>Tambah Berita</h3>
+        <div class="upload-row">
+          <input type="file" id="newsImage" accept="image/*">
+          <input type="text" id="newsTitle" placeholder="Judul berita">
+          <button class="btn-primary" id="addNewsBtn">Tambahkan</button>
+        </div>
+        <textarea id="newsDesc" rows="3" placeholder="Isi berita..." style="width:100%;margin-top:8px;border-radius:8px"></textarea>
+      </div>
+      <div id="newsList" class="news-grid"></div>
+    </section>
+
+    <!-- KONTAK -->
+    <section id="contact" class="page">
+      <div class="card contact-grid">
+        <div>
+          <h3>Kontak & Alamat</h3>
+          <p>Alamat: Jl. (Isi alamat lengkap di sini)</p>
+        </div>
+        <div>
+          <iframe width="100%" height="200" style="border:0"
+            src="https://www.google.com/maps?q=PPSDM%20Ngudi%20Rahayu%20Kendal&output=embed"></iframe>
+        </div>
+        <div class="socials">
+          <a href="https://instagram.com"><img src="Instagram.png" height="20">Instagram</a>
+          <a href="https://youtube.com"><img src="YouTube.png" height="20">YouTube</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="overlay" id="overlay"></div>
+  <aside class="drawer" id="drawer">
+    <h3>Navigasi</h3>
+    <nav>
+      <button data-target="home">Beranda</button>
+      <button data-target="login">Login Admin</button>
+      <button data-target="news">Berita</button>
+      <button data-target="contact">Kontak</button>
+    </nav>
+  </aside>
+
+  <footer>© <span id="year"></span> PPSDM Ngudi Rahayu Kendal</footer>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const pages=document.querySelectorAll('.page');
+    const drawer=document.getElementById('drawer');
+    const overlay=document.getElementById('overlay');
+    const threeBtn=document.getElementById('threeBtn');
+
+    function showPage(id){pages.forEach(p=>p.classList.toggle('active',p.id===id));closeDrawer();}
+    function openDrawer(){drawer.classList.add('open');overlay.classList.add('show');}
+    function closeDrawer(){drawer.classList.remove('open');overlay.classList.remove('show');}
+    threeBtn.onclick=openDrawer;overlay.onclick=closeDrawer;
+    drawer.querySelectorAll('button[data-target]').forEach(btn=>btn.onclick=()=>showPage(btn.dataset.target));
+    document.getElementById('year').textContent=new Date().getFullYear();
+
+    const toast=document.getElementById('toast');
+    function showToast(msg,type='info'){
+      toast.textContent=msg;
+      toast.className=`toast show ${type}`;
+      setTimeout(()=>toast.classList.remove('show'),2500);
+    }
+
+    const loginBtn=document.getElementById('loginBtn');
+    const logoutBtn=document.getElementById('logoutBtn');
+    loginBtn.onclick=()=>{
+      const u=document.getElementById('user').value.trim();
+      const p=document.getElementById('pass').value.trim();
+      if(u==='admin' && p==='12345'){
+        localStorage.setItem('ppsdm_admin','true');
+        showToast('Login berhasil!','success');
+        logoutBtn.style.display='block';
+        showPage('news');
+      }else{
+        showToast('Username atau password salah!','error');
+      }
+    };
+    logoutBtn.onclick=()=>{
+      localStorage.removeItem('ppsdm_admin');
+      showToast('Berhasil logout.','success');
+      logoutBtn.style.display='none';
+    };
+    function isAdmin(){return localStorage.getItem('ppsdm_admin')==='true';}
+
+    const addNewsBtn=document.getElementById('addNewsBtn');
+    const newsList=document.getElementById('newsList');
+    const newsImage=document.getElementById('newsImage');
+    const newsTitle=document.getElementById('newsTitle');
+    const newsDesc=document.getElementById('newsDesc');
+
+    function loadNews(){try{return JSON.parse(localStorage.getItem('ppsdm_news')||'[]')}catch{return[]}}
+    function saveNews(arr){localStorage.setItem('ppsdm_news',JSON.stringify(arr))}
+    function renderNews(){
+      const data=loadNews();
+      newsList.innerHTML='';
+      if(data.length===0){newsList.innerHTML='<div style="color:gray;">Belum ada berita.</div>';return;}
+      data.slice().reverse().forEach((n,i)=>{
+        const div=document.createElement('div');
+        div.className='news-card';
+        div.innerHTML=`${n.img?`<img src="${n.img}">`:''}<div class="body"><h3>${n.title}</h3><p>${n.desc}</p></div>`;
+        if(isAdmin()){
+          const del=document.createElement('button');
+          del.className='delete-btn';
+          del.textContent='Hapus';
+          del.onclick=()=>{let all=loadNews();all.splice(all.length-1-i,1);saveNews(all);renderNews();showToast('Berita dihapus.','success');};
+          div.appendChild(del);
+        }
+        newsList.appendChild(div);
+      });
+    }
+
+    function fileToDataURL(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(file);});}
+    addNewsBtn.onclick=async()=>{
+      if(!isAdmin()){showToast('Hanya untuk admin!','error');return;}
+      const arr=loadNews();
+      if(arr.length>=5){showToast('Maksimal 5 berita!','error');return;}
+      const title=newsTitle.value.trim();
+      const desc=newsDesc.value.trim();
+      let img=null;if(newsImage.files[0])img=await fileToDataURL(newsImage.files[0]);
+      if(!title&&!desc&&!img){showToast('Isi minimal satu kolom.','error');return;}
+      arr.push({title,desc,img});saveNews(arr);
+      renderNews();showToast('Berita ditambahkan.','success');
+      newsTitle.value='';newsDesc.value='';newsImage.value='';
+    };
+
+    renderNews();
+    if(isAdmin())logoutBtn.style.display='block';
+  </script>
+</body>
+</html>
